@@ -35,6 +35,11 @@ func Info(format string, a ...any) {
 	fmt.Println(infoStyle.Render("›") + " " + fmt.Sprintf(format, a...))
 }
 
+// Notice is Info on stderr, for prompts that must stay out of piped output.
+func Notice(format string, a ...any) {
+	fmt.Fprintln(os.Stderr, infoStyle.Render("›")+" "+fmt.Sprintf(format, a...))
+}
+
 func Println(a ...any) { fmt.Println(a...) }
 
 func Printf(format string, a ...any) { fmt.Printf(format, a...) }

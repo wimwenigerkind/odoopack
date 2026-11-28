@@ -27,6 +27,7 @@ func TestTokenForURLMatchesHostAndOrigin(t *testing.T) {
 }
 
 func TestTokenForURLWithoutAuth(t *testing.T) {
+	isolate(t)
 	setAuth(t, "")
 	if got, err := TokenForURL("https://registry.example.com/"); got != "" || err != nil {
 		t.Fatalf("got %q, %v", got, err)

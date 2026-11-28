@@ -8,7 +8,7 @@ A package manager for Odoo addons. odoopack resolves addon dependencies from one
 - Reproducible installs via a lockfile (`odoopack.lock`) with checksum verification.
 - A shared package store: each addon version is downloaded and stored once, and projects hard link to it.
 - Multiple registries per project, plus a built-in default.
-- Private registries via bearer-token authentication.
+- Private registries via bearer tokens: `odoopack login` signs in through the browser, CI passes a token in `ODOOPACK_AUTH`.
 - First-class CI support through the [setup-odoopack](https://github.com/wimwenigerkind/setup-odoopack) GitHub Action.
 
 ## Install

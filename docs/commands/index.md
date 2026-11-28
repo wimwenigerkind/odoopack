@@ -1,6 +1,6 @@
 # Commands
 
-Every command operates on the manifest (`odoopack.json`) and lockfile (`odoopack.lock`) in the current directory.
+Every command operates on the manifest (`odoopack.json`) and lockfile (`odoopack.lock`) in the current directory, except `cache`, `login` and `logout`.
 
 | Command | Aliases | Description |
 | --- | --- | --- |
@@ -12,6 +12,8 @@ Every command operates on the manifest (`odoopack.json`) and lockfile (`odoopack
 | [`list`](list.md) | `l` | List required addons and their install status. |
 | [`index`](index-command.md) | `idx` | Manage registry indexes. |
 | [`cache`](cache.md) | | Manage the shared package store. |
+| [`login`](login.md) | | Sign in to a registry and store its token. |
+| [`logout`](logout.md) | | Forget the token stored for a registry. |
 
 ## Global flags
 

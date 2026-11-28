@@ -59,12 +59,12 @@ func (p *RegistryProvider) Lookup(addonName, constraint, odooSeries string) (Add
 	switch response.StatusCode {
 	case http.StatusOK:
 	case http.StatusUnauthorized:
-		return AddonVersion{}, fmt.Errorf("authentication required at %s, set ODOOPACK_AUTH%s", p.BaseURL, problemDetail(response))
+		return AddonVersion{}, fmt.Errorf("authentication required at %s, run odoopack login %s or set ODOOPACK_AUTH%s", p.BaseURL, p.BaseURL, problemDetail(response))
 	case http.StatusForbidden:
 		return AddonVersion{}, fmt.Errorf("access denied at %s%s", p.BaseURL, problemDetail(response))
 	case http.StatusNotFound:
 		if p.Token == "" {
-			return AddonVersion{}, fmt.Errorf("addon %q %w at %s (set ODOOPACK_AUTH if the registry is private)", addonName, ErrNotFound, p.BaseURL)
+			return AddonVersion{}, fmt.Errorf("addon %q %w at %s (run odoopack login %s if the registry is private)", addonName, ErrNotFound, p.BaseURL, p.BaseURL)
 		}
 		return AddonVersion{}, fmt.Errorf("addon %q %w at %s (or your token has no access)", addonName, ErrNotFound, p.BaseURL)
 	default:

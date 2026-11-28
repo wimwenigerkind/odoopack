@@ -11,6 +11,7 @@ import (
 	"net"
 	"net/http"
 	"net/url"
+	"strings"
 	"time"
 
 	"github.com/wimwenigerkind/odoopack/pkg/buildinfo"
@@ -88,11 +89,36 @@ func NewRequest(ctx context.Context, rawURL, token string) (*http.Request, error
 	if token == "" {
 		return req, nil
 	}
-	if req.URL.Scheme != "https" && !IsLoopback(req.URL.Hostname()) {
-		return nil, fmt.Errorf("refusing to send the ODOOPACK_AUTH token for %s over %s: use https (plain http is only allowed for localhost)", req.URL.Redacted(), req.URL.Scheme)
+	if err := RequireHTTPS(req.URL, "send the token for"); err != nil {
+		return nil, err
 	}
 	req.Header.Set("Authorization", "Bearer "+token)
 	return req, nil
+}
+
+// NewFormRequest builds a form-encoded POST for rawURL with the odoopack
+// User-Agent. It carries credentials either way, so it always needs https.
+func NewFormRequest(ctx context.Context, rawURL string, form url.Values) (*http.Request, error) {
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, rawURL, strings.NewReader(form.Encode()))
+	if err != nil {
+		return nil, err
+	}
+	if err := RequireHTTPS(req.URL, "sign in to"); err != nil {
+		return nil, err
+	}
+	req.Header.Set("User-Agent", buildinfo.UserAgent())
+	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	req.Header.Set("Accept", "application/json")
+	return req, nil
+}
+
+// RequireHTTPS refuses plain http except to the local machine, for a registry
+// under development. action completes "refusing to <action> <url>".
+func RequireHTTPS(u *url.URL, action string) error {
+	if u.Scheme != "https" && !IsLoopback(u.Hostname()) {
+		return fmt.Errorf("refusing to %s %s over %s: use https (plain http is only allowed for localhost)", action, u.Redacted(), u.Scheme)
+	}
+	return nil
 }
 
 func IsLoopback(host string) bool {
