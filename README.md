@@ -2,6 +2,16 @@
 
 A package manager for Odoo addons. odoopack resolves addon dependencies from one or more registries, pins exact versions in a lockfile, and installs the addons into your project's addons path.
 
+> [!IMPORTANT]
+> **Upgrading from v0.0.12 or older:** the formats of `odoopack.json` and `odoopack.lock` changed and older files are no longer read. Migrate the manifest and resolve the lockfile again:
+>
+> ```console
+> $ jq 'with_entries(.key |= ({"odoo":"odoo_series","addons_path":"addons_dir"}[.] // .)) | .indexes |= (if type == "object" then to_entries | map({name: .key} + .value) else . end)' odoopack.json > odoopack.json.new && mv odoopack.json.new odoopack.json
+> $ rm -f odoopack.lock && odoopack update
+> ```
+>
+> Environment variables are now read only with the `ODOOPACK_` prefix.
+
 ## Features
 
 - Declarative project manifest (`odoopack.json`) listing required addons and registries.
