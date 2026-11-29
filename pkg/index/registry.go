@@ -102,10 +102,7 @@ func (p *RegistryProvider) Lookup(addonName, constraint, odooSeries string) (Add
 	if err != nil {
 		return AddonVersion{}, fmt.Errorf("%s: %w", addonName, err)
 	}
-	deps := make([]Dep, 0, len(match.Depends))
-	for _, d := range match.Depends {
-		deps = append(deps, Dep(d))
-	}
+	deps := append(make([]Dep, 0, len(match.Depends)), match.Depends...)
 	return AddonVersion{
 		Name:       addon.Name,
 		Version:    match.Version,

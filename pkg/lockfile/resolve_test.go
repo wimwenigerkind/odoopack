@@ -426,3 +426,22 @@ func TestUpdateKeepsLockedModule(t *testing.T) {
 		t.Fatalf("locked %+v, want 19.0.2.0.0 in the module it was locked with", got)
 	}
 }
+
+// A value a newer registry adds must stop the install like forbidden, never
+// let an unresolved dependency through.
+func TestRecomputeHashRefusesForbiddenAndUnknownAccess(t *testing.T) {
+	for _, access := range []string{registryapi.AccessForbidden, "quarantined"} {
+		t.Run(access, func(t *testing.T) {
+			a := addon("acme/health-check")
+			a.Versions[0].Depends = []registryapi.Dep{{Module: "acme_secret", Access: access}}
+			url, _ := registry(t, a)
+			indexes := manifest.Indexes{{Name: "a", Url: url, Type: "registry"}}
+
+			_, err := RecomputeHash(map[string]string{"acme/health-check": "19.0"}, indexes, "19.0", nil)
+			want := "acme/health-check requires module acme_secret, which the registry has in an addon you cannot access"
+			if err == nil || !strings.Contains(err.Error(), want) {
+				t.Fatalf("got error %v, want %q", err, want)
+			}
+		})
+	}
+}

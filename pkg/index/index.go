@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/wimwenigerkind/odoopack-spec/registryapi"
 	"github.com/wimwenigerkind/odoopack/pkg/auth"
 	"github.com/wimwenigerkind/odoopack/pkg/manifest"
 )
@@ -22,11 +23,7 @@ type AddonVersion struct {
 	Registry string
 }
 
-type Dep struct {
-	Module  string
-	Package string
-	Access  string
-}
+type Dep = registryapi.Dep
 
 type Provider interface {
 	Lookup(name, constraint, odooSeries string) (AddonVersion, error)

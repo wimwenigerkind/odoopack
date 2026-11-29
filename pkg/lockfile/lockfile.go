@@ -12,6 +12,7 @@ import (
 
 	"github.com/wimwenigerkind/odoopack-spec/digest"
 	"github.com/wimwenigerkind/odoopack-spec/name"
+	"github.com/wimwenigerkind/odoopack-spec/registryapi"
 	"github.com/wimwenigerkind/odoopack-spec/version"
 	"github.com/wimwenigerkind/odoopack/pkg/helper"
 	"github.com/wimwenigerkind/odoopack/pkg/httpclient"
@@ -309,15 +310,13 @@ func (r *resolver) lock(name string, req requirement, pinned bool) (LockedPackag
 
 	var deps, external []string
 	for _, dep := range lookup.Depends {
-		switch dep.Access {
-		case "forbidden":
-			return LockedPackage{}, fmt.Errorf("%s requires %q (module %s) which you cannot access on the registry", lookup.Name, dep.Package, dep.Module)
-		case "external":
+		switch dep.Resolution() {
+		case registryapi.AccessForbidden:
+			return LockedPackage{}, fmt.Errorf("%s requires module %s, which the registry has in an addon you cannot access", lookup.Name, dep.Module)
+		case registryapi.AccessExternal:
 			external = append(external, dep.Module)
-		case "ok":
-			if dep.Package != "" {
-				deps = append(deps, dep.Package)
-			}
+		case registryapi.AccessOK:
+			deps = append(deps, dep.Package)
 		}
 	}
 	return lockPackage(lookup, r.locked[name].Module, direct, deps, external)

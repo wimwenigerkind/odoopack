@@ -45,7 +45,7 @@ The lockfile pins the exact distribution of every requirement so that installs a
 | `dist.digest` | string | `sha256:` digest of the zip. Verified on install; a mismatch aborts the install. |
 | `direct` | boolean | `true` when `odoopack.json` requires the package, `false` when it is only a dependency of another package. |
 | `depends` | array | Packages this package depends on. They are locked too. |
-| `external_modules` | array | Module names this package depends on that no index provides, such as the modules that ship with Odoo. |
+| `external_modules` | array | Module names this package depends on that no index provides, such as the modules that ship with Odoo. A module of a private addon you cannot see also shows up here, since the registry does not reveal that it exists. |
 | `index_url` | string | URL of the index the package was resolved from, exactly as the manifest writes it. Later resolutions ask this index only, as long as the manifest has an index with this URL, whatever its name. A package without it is resolved as if it were new. |
 
 ## Unknown keys
