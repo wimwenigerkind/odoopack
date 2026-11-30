@@ -49,7 +49,7 @@ func init() {
 	cobra.OnInitialize(initConfig)
 	rootCmd.PersistentFlags().StringVar(&cfgFile, "config", "", "config file (default is $HOME/.odoopack.yaml)")
 
-	viper.SetDefault("default_index_url", "https://odoopack.dev")
+	viper.SetDefault("default_index_url", "https://registry.odoopack.dev")
 	viper.SetDefault("addons_dir", manifest.DefaultAddonsDir)
 
 	_ = viper.BindEnv("auth", "ODOOPACK_AUTH")

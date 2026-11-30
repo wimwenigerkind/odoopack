@@ -12,7 +12,7 @@ The manifest is always `odoopack.json` and the lockfile always `odoopack.lock`, 
 
 | Key | Default | Description |
 | --- | --- | --- |
-| `default_index_url` | `https://odoopack.dev` | Built-in default registry, which [`init`](../commands/init.md) adds to a new manifest as the index `default`. Resolution searches only the indexes of the manifest. See [index](../commands/index-command.md#resolution-order). |
+| `default_index_url` | `https://registry.odoopack.dev` | Built-in default registry, which [`init`](../commands/init.md) adds to a new manifest as the index `default`. Resolution searches only the indexes of the manifest. See [index](../commands/index-command.md#resolution-order). |
 | `addons_dir` | `addons/odoopack` | Directory [`init`](../commands/init.md) writes into a new manifest as `addons_dir`. A project then uses the one in its manifest. |
 | `auth` | (unset) | Registry tokens for CI. Set through the `ODOOPACK_AUTH` environment variable. Interactive users run [`odoopack login`](../commands/login.md) instead. |
 | `cache_dir` | `$XDG_CACHE_HOME/odoopack`, else `~/.cache/odoopack` | Directory of the shared [package store](../commands/cache.md). |
