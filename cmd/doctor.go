@@ -4,10 +4,12 @@ Copyright © 2026 Wim Wenigerkind
 package cmd
 
 import (
+	"fmt"
 	"os"
 
 	"github.com/spf13/cobra"
 	"github.com/wimwenigerkind/odoopack/pkg/addonsdir"
+	"github.com/wimwenigerkind/odoopack/pkg/helper"
 	"github.com/wimwenigerkind/odoopack/pkg/lockfile"
 	"github.com/wimwenigerkind/odoopack/pkg/manifest"
 	"github.com/wimwenigerkind/odoopack/pkg/ui"
@@ -47,12 +49,13 @@ var doctorCmd = &cobra.Command{
 			ok("%d index(es) configured", len(m.Indexes))
 		}
 
-		if lf, err := lockfile.Load(); err != nil {
-			warn("no lockfile found (run 'odoopack install')")
-		} else if stale, err := lockfile.IsStale(m.Require, m.Indexes, m.OdooSeries, lf.Packages, lf.ContentHash); err == nil && stale {
-			warn("lockfile is out of date (run 'odoopack install')")
-		} else {
-			ok("lockfile up to date (%d package(s))", len(lf.Packages))
+		switch result, msg := checkLockfile(m); result {
+		case checkError:
+			bad("%s", msg)
+		case checkWarn:
+			warn("%s", msg)
+		default:
+			ok("%s", msg)
 		}
 
 		ui.Println()
@@ -66,6 +69,38 @@ var doctorCmd = &cobra.Command{
 			ui.Success("all checks passed")
 		}
 	},
+}
+
+type checkResult int
+
+const (
+	checkOK checkResult = iota
+	checkWarn
+	checkError
+)
+
+// checkLockfile reports a missing or stale lockfile as a warning, since
+// install fixes both, and one that cannot be read or checked as an error.
+func checkLockfile(m *manifest.Manifest) (checkResult, string) {
+	exists, err := helper.FileExists(lockfile.FileName)
+	if err != nil {
+		return checkError, fmt.Sprintf("%s: %v", lockfile.FileName, err)
+	}
+	if !exists {
+		return checkWarn, "no lockfile found (run 'odoopack install')"
+	}
+	lf, err := lockfile.Load()
+	if err != nil {
+		return checkError, err.Error()
+	}
+	stale, err := lockfile.IsStale(m.Require, m.Indexes, m.OdooSeries, lf.Packages, lf.ContentHash)
+	if err != nil {
+		return checkError, fmt.Sprintf("%s: %v", lockfile.FileName, err)
+	}
+	if stale {
+		return checkWarn, "lockfile is out of date (run 'odoopack install')"
+	}
+	return checkOK, fmt.Sprintf("lockfile up to date (%d package(s))", len(lf.Packages))
 }
 
 func init() {
