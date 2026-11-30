@@ -5,9 +5,11 @@ package httpclient
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
+	"mime"
 	"net"
 	"net/http"
 	"net/url"
@@ -169,7 +171,7 @@ func fetch(client *http.Client, idle time.Duration, w io.Writer, rawURL, token s
 	defer func() { _ = response.Body.Close() }()
 
 	if response.StatusCode != http.StatusOK {
-		return fmt.Errorf("download %s: bad status %s", rawURL, response.Status)
+		return fmt.Errorf("download %s: bad status %s%s", rawURL, response.Status, ProblemDetail(response))
 	}
 
 	body := &idleReader{r: io.LimitReader(response.Body, limit+1), timer: timer, idle: idle}
@@ -199,4 +201,20 @@ func (r *idleReader) Read(p []byte) (int, error) {
 		r.timer.Reset(r.idle)
 	}
 	return n, err
+}
+
+// ProblemDetail returns the detail of an application/problem+json body as a
+// suffix for an error message, or nothing for any other body.
+func ProblemDetail(response *http.Response) string {
+	mediaType, _, err := mime.ParseMediaType(response.Header.Get("Content-Type"))
+	if err != nil || mediaType != "application/problem+json" {
+		return ""
+	}
+	var problem struct {
+		Detail string `json:"detail"`
+	}
+	if err := json.NewDecoder(io.LimitReader(response.Body, 64<<10)).Decode(&problem); err != nil || problem.Detail == "" {
+		return ""
+	}
+	return ": " + problem.Detail
 }

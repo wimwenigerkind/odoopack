@@ -4,8 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"io"
-	"mime"
 	"net/http"
 	"net/url"
 	"strings"
@@ -59,16 +57,16 @@ func (p *RegistryProvider) Lookup(addonName, constraint, odooSeries string) (Add
 	switch response.StatusCode {
 	case http.StatusOK:
 	case http.StatusUnauthorized:
-		return AddonVersion{}, fmt.Errorf("authentication required at %s, run odoopack login %s or set ODOOPACK_AUTH%s", p.BaseURL, p.BaseURL, problemDetail(response))
+		return AddonVersion{}, fmt.Errorf("authentication required at %s, run odoopack login %s or set ODOOPACK_AUTH%s", p.BaseURL, p.BaseURL, httpclient.ProblemDetail(response))
 	case http.StatusForbidden:
-		return AddonVersion{}, fmt.Errorf("access denied at %s%s", p.BaseURL, problemDetail(response))
+		return AddonVersion{}, fmt.Errorf("access denied at %s%s", p.BaseURL, httpclient.ProblemDetail(response))
 	case http.StatusNotFound:
 		if p.Token == "" {
 			return AddonVersion{}, fmt.Errorf("addon %q %w at %s (run odoopack login %s if the registry is private)", addonName, ErrNotFound, p.BaseURL, p.BaseURL)
 		}
 		return AddonVersion{}, fmt.Errorf("addon %q %w at %s (or your token has no access)", addonName, ErrNotFound, p.BaseURL)
 	default:
-		return AddonVersion{}, fmt.Errorf("registry %s returned %s%s", p.BaseURL, response.Status, problemDetail(response))
+		return AddonVersion{}, fmt.Errorf("registry %s returned %s%s", p.BaseURL, response.Status, httpclient.ProblemDetail(response))
 	}
 
 	body, err := httpclient.ReadAll(response.Body, maxMetadataBytes)
@@ -112,20 +110,4 @@ func (p *RegistryProvider) Lookup(addonName, constraint, odooSeries string) (Add
 		Digest:     match.Digest,
 		Depends:    deps,
 	}, nil
-}
-
-// problemDetail returns the detail of an application/problem+json body as a
-// suffix for an error message, or nothing for any other body.
-func problemDetail(response *http.Response) string {
-	mediaType, _, err := mime.ParseMediaType(response.Header.Get("Content-Type"))
-	if err != nil || mediaType != "application/problem+json" {
-		return ""
-	}
-	var problem struct {
-		Detail string `json:"detail"`
-	}
-	if err := json.NewDecoder(io.LimitReader(response.Body, 64<<10)).Decode(&problem); err != nil || problem.Detail == "" {
-		return ""
-	}
-	return ": " + problem.Detail
 }

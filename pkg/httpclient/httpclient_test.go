@@ -185,6 +185,31 @@ func TestDownloadRefusesOversizedBody(t *testing.T) {
 	}
 }
 
+func TestDownloadNamesTheProblemDetail(t *testing.T) {
+	cases := []struct {
+		name, contentType, body, want string
+	}{
+		{"problem", "application/problem+json", `{"title":"Not Found","status":404,"detail":"addon not found"}`, "bad status 404 Not Found: addon not found"},
+		{"empty", "application/problem+json", "", "bad status 404 Not Found"},
+		{"html", "text/html", "<h1>addon not found</h1>", "bad status 404 Not Found"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+				w.Header().Set("Content-Type", tc.contentType)
+				w.WriteHeader(http.StatusNotFound)
+				_, _ = w.Write([]byte(tc.body))
+			}))
+			t.Cleanup(srv.Close)
+
+			err := Download(io.Discard, srv.URL, "", 1<<20)
+			if err == nil || !strings.HasSuffix(err.Error(), tc.want) {
+				t.Fatalf("got error %v, want it to end in %q", err, tc.want)
+			}
+		})
+	}
+}
+
 func TestReadAllRefusesOversizedBody(t *testing.T) {
 	if _, err := ReadAll(strings.NewReader("12345678901"), 10); !errors.Is(err, ErrTooLarge) {
 		t.Fatalf("got error %v, want ErrTooLarge", err)
