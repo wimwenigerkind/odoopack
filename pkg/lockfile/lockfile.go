@@ -378,8 +378,7 @@ func satisfies(constraint, v string) bool {
 	if c.Matches(parsed) {
 		return true
 	}
-	isSeries := strings.Count(constraint, ".") == 1 && !strings.HasPrefix(constraint, "dev-")
-	return isSeries && parsed.IsDev()
+	return c.IsSeries() && parsed.IsDev()
 }
 
 // lockPackage refuses a version whose content cannot be verified at install,

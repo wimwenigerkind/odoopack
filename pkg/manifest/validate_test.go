@@ -19,6 +19,8 @@ func validManifest() Manifest {
 func TestValidateAcceptsValidManifest(t *testing.T) {
 	m := validManifest()
 	m.Require["acme/base-tools"] = "19.0.1.0.0"
+	m.Require["acme/minor"] = "19.0.1"
+	m.Require["acme/patch"] = "19.0.1.2"
 	m.Require["acme/wip"] = "dev-19.0"
 	m.Require["acme/feature"] = "dev-feature/x"
 	m.Indexes = append(m.Indexes, Index{Name: "local_2", Url: "http://localhost:8080", Type: "registry"})
@@ -70,6 +72,8 @@ func TestValidateRejects(t *testing.T) {
 		{"release of another series", func(m *Manifest) { m.Require["acme/x"] = "18.0.1.0.0" }, "18.0.1.0.0 targets Odoo 18.0, but odoo_series is 19.0"},
 		{"another series", func(m *Manifest) { m.Require["acme/x"] = "18.0" }, "series 18.0 does not match odoo_series 19.0"},
 		{"branch of another series", func(m *Manifest) { m.Require["acme/x"] = "dev-18.0" }, "dev-18.0 targets Odoo 18.0"},
+		{"prefix of another series", func(m *Manifest) { m.Require["acme/x"] = "18.0.1" }, "18.0.1 targets Odoo 18.0, but odoo_series is 19.0"},
+		{"prefix with leading zero", func(m *Manifest) { m.Require["acme/x"] = "19.0.01" }, "require acme/x"},
 		{"name with spaces", func(m *Manifest) { m.Name = "My Project" }, `name "My Project" must be written like a package name`},
 		{"addons_dir missing", func(m *Manifest) { m.AddonsDir = "" }, "addons_dir is not set"},
 		{"addons_dir backslash", func(m *Manifest) { m.AddonsDir = `addons\odoopack` }, "addons_dir"},

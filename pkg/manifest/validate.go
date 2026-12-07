@@ -99,24 +99,18 @@ func ValidConstraint(constraint, series string) error {
 	if constraint != strings.TrimSpace(constraint) {
 		return fmt.Errorf("constraint %q has surrounding spaces", constraint)
 	}
-	if _, err := version.ParseConstraint(constraint); err != nil {
+	c, err := version.ParseConstraint(constraint)
+	if err != nil {
 		return err
 	}
 	if series == "" {
 		return nil
 	}
-	if ValidSeries(constraint) == nil {
-		if constraint != series {
-			return fmt.Errorf("series %s does not match odoo_series %s", constraint, series)
-		}
-		return nil
+	if c.IsSeries() && constraint != series {
+		return fmt.Errorf("series %s does not match odoo_series %s", constraint, series)
 	}
-	v, err := version.Parse(constraint)
-	if err != nil {
-		return err
-	}
-	if v.SeriesString() != "" && v.SeriesString() != series {
-		return fmt.Errorf("%s targets Odoo %s, but odoo_series is %s", constraint, v.SeriesString(), series)
+	if s := c.SeriesString(); s != "" && s != series {
+		return fmt.Errorf("%s targets Odoo %s, but odoo_series is %s", constraint, s, series)
 	}
 	return nil
 }

@@ -445,3 +445,17 @@ func TestRecomputeHashRefusesForbiddenAndUnknownAccess(t *testing.T) {
 		})
 	}
 }
+
+func TestRecomputeHashResolvesAPrefix(t *testing.T) {
+	url, _ := registry(t, versioned("acme/health-check", "19.0.1.0.0", "19.0.1.3.0", "19.0.2.0.0"))
+	t.Cleanup(viper.Reset)
+	indexes := manifest.Indexes{{Name: "a", Url: url, Type: "registry"}}
+
+	lf, err := RecomputeHash(map[string]string{"acme/health-check": "19.0.1"}, indexes, "19.0", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := lf.Packages["acme/health-check"].Version; got != "19.0.1.3.0" {
+		t.Errorf("locked %s, want 19.0.1.3.0, the newest release without a new major", got)
+	}
+}
