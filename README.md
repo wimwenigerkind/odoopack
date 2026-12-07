@@ -61,12 +61,13 @@ Point Odoo at the addons path (default `addons/odoopack/`) and you are done. Com
 
 ## Documentation
 
-Full documentation lives in [`docs/`](docs/index.md):
+The documentation lives at [odoopack.dev](https://odoopack.dev/docs/cli):
 
-- [Getting started](docs/getting-started/index.md)
-- [Commands](docs/commands/index.md)
-- [Guides](docs/guides/index.md): private registries, CI
-- [Reference](docs/reference/index.md): manifest, lockfile, configuration
+- [Get started](https://odoopack.dev/docs/cli/get-started/installation)
+- [Commands](https://odoopack.dev/docs/cli/commands)
+- [Guides](https://odoopack.dev/docs/cli/guides/private-registries): private registries
+- [Reference](https://odoopack.dev/docs/cli/reference/manifest): manifest, lockfile, configuration
+- [setup-odoopack](https://odoopack.dev/docs/setup-odoopack): CI on GitHub and Forgejo Actions
 
 ## License
 
