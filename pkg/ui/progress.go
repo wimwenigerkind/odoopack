@@ -1,12 +1,11 @@
 package ui
 
 import (
-	"fmt"
 	"strings"
 	"sync"
 
-	"github.com/charmbracelet/bubbles/spinner"
-	tea "github.com/charmbracelet/bubbletea"
+	"charm.land/bubbles/v2/spinner"
+	tea "charm.land/bubbletea/v2"
 )
 
 type Task struct {
@@ -32,7 +31,7 @@ func RunTasks(title string, tasks []Task, run func(i int) error) error {
 
 func runTasksPlain(title string, tasks []Task, run func(i int) error) error {
 	if title != "" {
-		fmt.Println(title)
+		write(title)
 	}
 	states := make([]taskState, len(tasks))
 	var mu sync.Mutex
@@ -40,7 +39,7 @@ func runTasksPlain(title string, tasks []Task, run func(i int) error) error {
 		err := run(i)
 		mu.Lock()
 		states[i].err = err
-		fmt.Println("  " + renderTask(tasks[i].Label, true, err, ""))
+		write("  " + renderTask(tasks[i].Label, true, err, ""))
 		mu.Unlock()
 	})
 	return firstErr(states)
@@ -101,7 +100,7 @@ func (m progressModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	return m, nil
 }
 
-func (m progressModel) View() string {
+func (m progressModel) View() tea.View {
 	var b strings.Builder
 	if m.title != "" {
 		b.WriteString(m.title + "\n")
@@ -109,7 +108,7 @@ func (m progressModel) View() string {
 	for i, label := range m.labels {
 		b.WriteString("  " + renderTask(label, m.states[i].done, m.states[i].err, m.spinner.View()) + "\n")
 	}
-	return b.String()
+	return tea.NewView(b.String())
 }
 
 func renderTask(label string, done bool, err error, spin string) string {
@@ -124,9 +123,7 @@ func renderTask(label string, done bool, err error, spin string) string {
 }
 
 func runTasksTUI(title string, tasks []Task, run func(i int) error) error {
-	sp := spinner.New()
-	sp.Spinner = spinner.Dot
-	sp.Style = infoStyle
+	sp := spinner.New(spinner.WithSpinner(spinner.Dot), spinner.WithStyle(infoStyle))
 
 	labels := make([]string, len(tasks))
 	for i := range tasks {

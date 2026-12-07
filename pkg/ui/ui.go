@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/charmbracelet/lipgloss"
-	"github.com/charmbracelet/lipgloss/table"
+	"charm.land/lipgloss/v2"
+	"charm.land/lipgloss/v2/table"
 	"golang.org/x/term"
 )
 
@@ -20,29 +20,29 @@ var (
 )
 
 func Success(format string, a ...any) {
-	fmt.Println(successStyle.Render("✓") + " " + fmt.Sprintf(format, a...))
+	write(successStyle.Render("✓") + " " + fmt.Sprintf(format, a...))
 }
 
 func Error(format string, a ...any) {
-	fmt.Fprintln(os.Stderr, errorStyle.Render("✗")+" "+fmt.Sprintf(format, a...))
+	writeErr(errorStyle.Render("✗") + " " + fmt.Sprintf(format, a...))
 }
 
 func Warn(format string, a ...any) {
-	fmt.Println(warnStyle.Render("!") + " " + fmt.Sprintf(format, a...))
+	write(warnStyle.Render("!") + " " + fmt.Sprintf(format, a...))
 }
 
 func Info(format string, a ...any) {
-	fmt.Println(infoStyle.Render("›") + " " + fmt.Sprintf(format, a...))
+	write(infoStyle.Render("›") + " " + fmt.Sprintf(format, a...))
 }
 
 // Notice is Info on stderr, for prompts that must stay out of piped output.
 func Notice(format string, a ...any) {
-	fmt.Fprintln(os.Stderr, infoStyle.Render("›")+" "+fmt.Sprintf(format, a...))
+	writeErr(infoStyle.Render("›") + " " + fmt.Sprintf(format, a...))
 }
 
-func Println(a ...any) { fmt.Println(a...) }
+func Println(a ...any) { write(a...) }
 
-func Printf(format string, a ...any) { fmt.Printf(format, a...) }
+func Printf(format string, a ...any) { _, _ = lipgloss.Fprintf(os.Stdout, format, a...) }
 
 func Heading(s string) string { return headingStyle.Render(s) }
 
@@ -68,3 +68,10 @@ func Table(headers []string, rows [][]string) string {
 func IsTTY() bool {
 	return term.IsTerminal(int(os.Stdout.Fd()))
 }
+
+// write and writeErr drop the colors the output cannot show, such as on a pipe
+// or with NO_COLOR. They take os.Stdout on every call, so that a redirection
+// takes effect, and ignore write errors like fmt.Println.
+func write(a ...any) { _, _ = lipgloss.Fprintln(os.Stdout, a...) }
+
+func writeErr(a ...any) { _, _ = lipgloss.Fprintln(os.Stderr, a...) }
