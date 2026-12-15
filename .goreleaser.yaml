@@ -39,6 +39,17 @@ homebrew_casks:
             run "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "{{ .StagedPath }}/odoopack"]
           end
 
+nix:
+  - repository:
+      owner: wimwenigerkind
+      name: nur-packages
+      branch: main
+      token: "{{ .Env.NUR_TOKEN }}"
+    homepage: "https://github.com/wimwenigerkind/odoopack"
+    description: "Package manager for Odoo 19 addons"
+    license: "mit"
+    main_program: odoopack
+
 dockers_v2:
   - id: odoopack
     dockerfile: Dockerfile
